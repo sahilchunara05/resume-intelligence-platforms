@@ -47,15 +47,9 @@ class ResumePipeline:
         
         logger.info("ResumePipeline initialized")
 
-    def process(self, file_path: str | Path) -> Dict[str, Any]:
+    def process(self, file_path: str | Path, jd_text: Optional[str] = None) -> Dict[str, Any]:
         """
-        Process a resume file through the complete pipeline.
-        
-        Args:
-            file_path: Path to resume file (PDF or DOCX)
-            
-        Returns:
-            Dictionary containing parsed data, features, and ML prediction
+        Process a resume file through the complete pipeline using LLM.
         """
         file_path = Path(file_path)
         result: Dict[str, Any] = {
@@ -64,33 +58,71 @@ class ResumePipeline:
             "normalized_resume": {},
             "features": {},
             "ml_prediction": None,
+            "jd_match": None,
         }
         
         try:
-            # [1/6] Parse resume
             logger.info("[1/6] Parsing resume...")
-            raw_text = self._parse_file(file_path)
+            try:
+                from ml_engine.parsers.llm_parser import get_markdown_from_pdf
+                raw_text = get_markdown_from_pdf(file_path) if file_path.suffix.lower() == ".pdf" else self._parse_file(file_path)
+            except Exception as e:
+                logger.warning(f"Failed to use get_markdown_from_pdf, falling back to standard parsing: {e}")
+                raw_text = self._parse_file(file_path)
+                
             cleaned_text = clean_text(raw_text)
             logger.info(f"    Parsed {len(cleaned_text)} characters")
             
-            # [2/6] Detect sections
-            logger.info("[2/6] Detecting sections...")
-            sections = detect_sections(cleaned_text)
-            logger.info(f"    Found {len(sections)} sections: {list(sections.keys())}")
+            # [2-4/6] LLM Extraction vs Heuristic
+            from ml_engine.schemas import ResumeSchema
+            resume_obj = ResumeSchema()
+            resume_obj.raw_text = cleaned_text
             
-            # [3/6] Extract entities
-            logger.info("[3/6] Extracting entities...")
-            entities = extract_entities(cleaned_text)
-            logger.info(f"    Extracted: name={entities.get('name')}, email={entities.get('email')}")
+            import os
+            api_key = os.getenv("GEMINI_API_KEY")
+            llm_success = False
             
-            # [4/6] Build ATS structure
-            logger.info("[4/6] Building ATS structure...")
-            resume_obj = build_ats_structure(cleaned_text, sections, entities)
-            logger.info(f"    Skills: {len(resume_obj.skills)}, Projects: {len(resume_obj.project_details)}")
+            if api_key:
+                try:
+                    logger.info("[2-4/6] Extracting with LLM...")
+                    from ml_engine.parsers.llm_parser import LLMParser
+                    parser = LLMParser()
+                    data = parser.extract_structured_data(raw_text, jd_text)
+                    
+                    identity = data.get("identity", {})
+                    resume_obj.name = identity.get("name")
+                    resume_obj.email = identity.get("email")
+                    resume_obj.phone = identity.get("phone")
+                    resume_obj.location = identity.get("location")
+                    
+                    resume_obj.skills = data.get("skills", [])
+                    resume_obj.experience = data.get("experience", [])
+                    resume_obj.achievements = data.get("achievements", [])
+                    resume_obj.languages = data.get("languages", [])
+                    resume_obj.interests = data.get("interests", [])
+                    resume_obj.summary_lines = data.get("summary", [])
+                    
+                    resume_obj.project_details = data.get("projects", [])
+                    resume_obj.projects = [f"{p.get('name','')} {p.get('duration','')} {p.get('description','')}".strip() for p in resume_obj.project_details]
+                    
+                    resume_obj.education_details = data.get("education", [])
+                    llm_success = True
+                    logger.info("    LLM Extraction successful!")
+                except Exception as e:
+                    logger.warning(f"    LLM Extraction failed, falling back to heuristics: {e}")
+                    
+            if not llm_success:
+                logger.info("[2/6] Detecting sections (Heuristic)...")
+                sections = detect_sections(cleaned_text)
+                logger.info("[3/6] Extracting entities (Heuristic)...")
+                entities = extract_entities(cleaned_text)
+                logger.info("[4/6] Building ATS structure (Heuristic)...")
+                resume_obj = build_ats_structure(cleaned_text, sections, entities)
             
             # [5/6] Generate features
             logger.info("[5/6] Generating features...")
             features = extract_features(resume_obj)
+            resume_obj.features = features
             logger.info(f"    Generated {len(features)} features")
             
             # [6/6] Run ML prediction
@@ -115,6 +147,11 @@ class ResumePipeline:
             }
             result["features"] = features
             result["ml_prediction"] = ml_result
+            if llm_success:
+                result["jd_match"] = {
+                    "score": data.get("jd_match_score"),
+                    "reasoning": data.get("jd_match_reasoning")
+                }
             
             logger.info("Pipeline completed successfully")
             return result

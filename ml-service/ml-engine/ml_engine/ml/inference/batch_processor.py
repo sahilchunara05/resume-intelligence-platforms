@@ -102,10 +102,18 @@ def process_batch(config_path: str | None = None) -> None:
 
         for resume_path in resumes:
             try:
+                jd_text = None
+                jd_file = uploads_dir.parent / "current_jd.txt"
+                if jd_file.exists():
+                    with open(jd_file, "r", encoding="utf-8") as f:
+                        jd_text = f.read().strip()
+                        if not jd_text:
+                            jd_text = None
+
                 slug_name = re.sub(r"[^a-z0-9]+", "-", resume_path.stem.lower()).strip("-")
 
                 # ── Parser Output → processed/ ────────────────────────
-                result = pipeline.process(resume_path)
+                result = pipeline.process(resume_path, jd_text)
 
                 if result is None:
                     logger.info("Skipping %s: failed validation or hard rules", slug_name)
@@ -117,7 +125,8 @@ def process_batch(config_path: str | None = None) -> None:
                 parser_output = {
                     "identity": result.get("identity", {}),
                     "normalized_resume": result.get("normalized_resume", {}),
-                    "features": features
+                    "features": features,
+                    "jd_match": result.get("jd_match")
                 }
                 feature_file = processed_dir / f"{slug_name}-features.json"
                 _write_json(feature_file, parser_output)
@@ -128,7 +137,8 @@ def process_batch(config_path: str | None = None) -> None:
                 
                 result_output = {
                     "candidate": result.get("identity", {}),
-                    "ml_prediction": ml_result
+                    "ml_prediction": ml_result,
+                    "jd_match": result.get("jd_match")
                 }
                 result_file = results_dir / f"{slug_name}-result.json"
                 _write_json(result_file, result_output)

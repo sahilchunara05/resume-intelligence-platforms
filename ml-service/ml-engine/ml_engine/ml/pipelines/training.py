@@ -66,6 +66,20 @@ class TrainingPipeline:
         
         logger.info("Dataset Ready: %d samples, %d features", X.shape[0], X.shape[1])
         logger.info("Label Distribution:\n%s", y.value_counts())
+        
+        # Inject synthetic samples if all 3 classes aren't present (common in local dev)
+        import pandas as pd
+        missing_classes = set([0, 1, 2]) - set(y.unique())
+        if missing_classes:
+            logger.warning(f"Injecting synthetic samples for missing classes: {missing_classes}")
+            synthetic_X = []
+            synthetic_y = []
+            for cls in missing_classes:
+                dummy_row = X.iloc[0].copy()
+                synthetic_X.append(dummy_row)
+                synthetic_y.append(cls)
+            X = pd.concat([X, pd.DataFrame(synthetic_X)], ignore_index=True)
+            y = pd.concat([y, pd.Series(synthetic_y)], ignore_index=True)
 
         # 2. Get Model from Registry
         arch = self.config.get("active_model", "logistic_regression")

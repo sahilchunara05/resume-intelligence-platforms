@@ -1,0 +1,76 @@
+Harsh Patel
++91-7984436814
+Bachelor of Technology
+12202040701044@mbit.edu.in
+Computer Engineering
+LinkedIn
+Madhuben And Bhanubhai Patel Institute Of Technology, Gujarat
+Github
+Profile Summary
+Computer Engineering Student with Artificial Intelligence and Machine Learning professional with hands-on
+experience in building intelligent, data-driven systems using Python, deep learning, NLP, and computer vision.
+Skilled in developing end-to-end AI solutions including multimodal models, RAG pipelines, sentiment analysis,
+and real-time data processing, with a strong focus on practical deployment and scalable architectures.
+Education
+Degree/Certificate
+Institute/Board
+CGPA/Percentage
+Year
+B.Tech., CSE
+Madhuben And Bhanubhai Patel Institute Of
+Technology, Gujarat
+9.03/10
+2022-2026
+(Pursuing)
+B.Tech., IOT
+(Minor)
+Madhuben And Bhanubhai Patel Institute Of
+Technology, Gujarat
+7.89/10
+2023-2025
+Senior
+Secondary(XII)
+State Board(GSHSEB)
+57/100
+Mar-2022
+Secondary(X)
+State Board(GSHSEB)
+75/100
+Mar-2020
+Projects
+• Project A: Stock Price Forecasting via News Sentiment Analysis
+MAY-2025
+Tools: Python, Streamlit, Plotly, yFinance, LangChain, Ollama (LLM)
+◦Built an LLM-powered stock forecasting application that analyzes real-time financial news sentiment using
+a local LLaMA-3 model and applies sentiment-driven SARIMAX forecasting with interactive
+Streamlit–Plotly visualizations of stock trends and predictions.
+• Project B: The Multimodal Intelligence Engine for Script-to-Screen Predictive Analysis
+Continue
+Tools:Python, Transformers, CLIP, FAISS/ChromaDB, LLMs, FastAPI, Streamlit
+◦Developed a multimodal RAG-based AI system that analyzes film scripts, visual tone, and real-time
+audience/news sentiment using NLP, CLIP, and local LLMs for script-to-screen alignment prediction.
+• Project C: Graphical Authentication System
+MARCH-2025
+Tools: VSCode, JavaScript, NodeJS, HTML, CSS, MangoDB
+◦Enabled user account creation through a four-layer authentication method:
+Spot selection on an image, Color combination input, Emoji selection, Name-object pairing Additionally
+included signature-based verification for enhanced security.
+Skills
+• Programming Languages:Python, C ,C++
+• Technologies: Algorithms, Data Structure, Artificial Intelligence
+• Tools: MySQL, XAMPP, Docker, VSCode,Arduno IDE
+• Hardware and Embedded Systems: Microcontrollers (Arduino, Raspberry Pi, ESP32), IoT Platforms
+(AWS IoT, Google Cloud IoT), Sensors
+Certifications
+• NPTEL , Cloud Computing , Introduction to Internet Of Things
+• Microsoft, Career Essentials in Generative AI
+Nov-2024
+• Coursera, Core JAVA Specialization, Hands-on Introduction to Linux Commands and Shell Scripting,
+Introduction to Structured Query Language, C Programming: Advanced Data Type:5
+Extra Curricular Activities
+• Gyanotsav 2025 – University Level Project Exhibition
+Hobbies And Languages
+• Hobbies:Gaming
+• Language:Hindi, English, Gujarati
+
+

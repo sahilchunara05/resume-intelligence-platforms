@@ -74,6 +74,38 @@ class ParsingPipeline:
         }
         
         try:
+            # Check if LLM API Key is available
+            import os
+            api_key = os.getenv("GEMINI_API_KEY")
+            
+            if api_key:
+                logger.info("GEMINI_API_KEY detected. Using Advanced LLM Parser.")
+                try:
+                    from ml_engine.parsers.llm_parser import LLMParser, get_markdown_from_pdf
+                    llm_parser = LLMParser()
+                    
+                    if file_path.suffix.lower() == '.pdf':
+                        raw_text = get_markdown_from_pdf(file_path)
+                    else:
+                        raw_text = self._extract_text(file_path)
+                        
+                    result["raw_text"] = raw_text
+                    result["cleaned_text"] = clean_text(raw_text)
+                    
+                    logger.info("Extracting structured data using LLM...")
+                    llm_data = llm_parser.extract_structured_data(raw_text)
+                    
+                    result["entities"] = llm_data.get("entities", {})
+                    result["sections"] = llm_data.get("sections", {})
+                    result["layout_type"] = "llm-extracted"
+                    
+                    logger.info(f"Parsing pipeline completed for {file_path.name} using LLM.")
+                    return result
+                    
+                except Exception as e:
+                    logger.warning(f"LLM extraction failed: {e}. Falling back to standard heuristics.")
+            
+            # Standard Heuristic Fallback
             # Stage 1: Raw text extraction
             logger.info("[1/7] Extracting raw text...")
             raw_text = self._extract_text(file_path)
